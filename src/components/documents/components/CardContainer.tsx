@@ -3,6 +3,7 @@ import {
   CardContainer as LiminalCardContainer,
   Spacer,
 } from "../../liminal";
+import cardSampleImage from "../assets/card-sample.svg";
 import CodeExample from "./CodeExample";
 import DemoSection from "./DemoSection";
 import labelStyles from "./DemoLabel.module.css";
@@ -50,10 +51,14 @@ const CardContainer = () => (
                 padding={padding}
               >
                 <LiminalCard
+                  image={cardSampleImage}
+                  imageAlt="夕焼けの山並みと湖"
                   title="お知らせ"
                   detail="新着のお知らせです。"
                 />
                 <LiminalCard
+                  image={cardSampleImage}
+                  imageAlt="夕焼けの山並みと湖"
                   title="新着情報"
                   detail="新しい情報を紹介します。"
                 />

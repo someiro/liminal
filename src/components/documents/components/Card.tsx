@@ -1,4 +1,5 @@
 import { Card as LiminalCard, Spacer } from "../../liminal";
+import cardSampleImage from "../assets/card-sample.svg";
 import CodeExample from "./CodeExample";
 import DemoSection from "./DemoSection";
 import labelStyles from "./DemoLabel.module.css";
@@ -35,6 +36,8 @@ const Card = () => (
           <Spacer size={10} />
 
           <LiminalCard
+            image={cardSampleImage}
+            imageAlt="夕焼けの山並みと湖"
             title="カードタイトル"
             detail="ここに詳細情報が表示されます。"
             meta="2026-10-28"
