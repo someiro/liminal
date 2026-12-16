@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import styles from "./radio.module.css";
 
 type RadioContent = {
@@ -13,44 +14,47 @@ type RadioProps = {
   contents: RadioContent[];
   disabled?: boolean;
   value?: string;
+  name?: string;
+  ariaLabel?: string;
   onChange?: (value: string) => void;
 };
 
-const Radio = (props: RadioProps) => {
-  const currentValue =
-    props.value ??
-    props.contents.find((item) => item.checked)?.value;
-
+const Radio = ({
+  label,
+  contents,
+  disabled = false,
+  value,
+  name,
+  ariaLabel,
+  onChange,
+}: RadioProps) => {
+  const generatedName = useId();
+  const groupName = name ?? generatedName;
   return (
-    <div className={styles.container}>
-      {props.label && (
-        <p className={styles.label}>
-          {props.label}
-        </p>
-      )}
+    <fieldset
+      className={styles.container}
+      disabled={disabled}
+      aria-label={label ? undefined : ariaLabel}
+    >
+      {label && <legend className={styles.label}>{label}</legend>}
 
       <div className={styles.group}>
-        {props.contents.map((item) => (
+        {contents.map((item) => (
           <label
             key={item.value}
-            className={`
-              ${styles.item}
-              ${props.disabled ? styles.disabled : ""}
-            `}
+            className={`${styles.item} ${disabled ? styles.disabled : ""}`}
           >
             <input
               type="radio"
               className={styles.input}
-              checked={currentValue === item.value}
-              disabled={props.disabled}
-              onChange={() => {
-                if (props.onChange) {
-                  props.onChange(item.value);
-                }
-              }}
+              name={groupName}
+              value={item.value}
+              checked={value === undefined ? undefined : value === item.value}
+              defaultChecked={value === undefined ? item.checked : undefined}
+              onChange={() => onChange?.(item.value)}
             />
 
-            <span className={styles.circle}>
+            <span className={styles.circle} aria-hidden="true">
               <span className={styles.dot} />
             </span>
 
@@ -60,7 +64,7 @@ const Radio = (props: RadioProps) => {
           </label>
         ))}
       </div>
-    </div>
+    </fieldset>
   );
 };
 

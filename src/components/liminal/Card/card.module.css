@@ -10,6 +10,12 @@
   border-radius: 20px;
   object-fit: cover;
 }
+.placeholder {
+  width: 130px;
+  height: 130px;
+  border-radius: 20px;
+  background: #f4f4f4;
+}
 .cardInfo {
   width: calc(100% - 150px);
 }

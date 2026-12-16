@@ -1,7 +1,7 @@
 "use client";
 
 import Cropper, { type Area } from "react-easy-crop";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import styles from "./upload.module.css";
 
@@ -10,94 +10,106 @@ type UploadValue = {
   preview: string;
 };
 
-type Props = {
+type UploadProps = {
   value: UploadValue;
-
   onChange: (value: UploadValue) => void;
 };
 
-export default function Upload({ value, onChange }: Props) {
-  const inputRef = useRef<HTMLInputElement | null>(null);
-
-  const [editingImage, setEditingImage] = useState<string>("");
-
-  const [crop, setCrop] = useState({
-    x: 0,
-    y: 0,
+const loadImage = (source: string): Promise<HTMLImageElement> =>
+  new Promise((resolve, reject) => {
+    const image = new window.Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error("画像を読み込めませんでした。"));
+    image.src = source;
   });
 
-  const [zoom, setZoom] = useState<number>(1);
+const canvasToBlob = (canvas: HTMLCanvasElement): Promise<Blob> =>
+  new Promise((resolve, reject) => {
+    canvas.toBlob(
+      (blob) => {
+        if (blob) {
+          resolve(blob);
+          return;
+        }
+        reject(new Error("画像を書き出せませんでした。"));
+      },
+      "image/jpeg",
+      0.9,
+    );
+  });
 
+const Upload = ({ value, onChange }: UploadProps) => {
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const [editingImage, setEditingImage] = useState("");
+  const [crop, setCrop] = useState({ x: 0, y: 0 });
+  const [zoom, setZoom] = useState<number>(1);
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
+  const [errorMessage, setErrorMessage] = useState("");
+
+  useEffect(() => {
+    if (!editingImage) return;
+    return () => URL.revokeObjectURL(editingImage);
+  }, [editingImage]);
 
   const onCropComplete = useCallback(
-    (_croppedArea: Area, croppedAreaPixels: Area) => {
-      setCroppedAreaPixels(croppedAreaPixels);
+    (_croppedArea: Area, completedArea: Area) => {
+      setCroppedAreaPixels(completedArea);
     },
     [],
   );
 
   const selectFile = (file: File) => {
-    const allowedTypes = ["image/jpeg", "image/png"];
-
-    if (!allowedTypes.includes(file.type)) {
-      alert("jpg または png のみアップロードできます");
+    if (!["image/jpeg", "image/png"].includes(file.type)) {
+      setErrorMessage("JPG または PNG の画像を選択してください。");
       return;
     }
 
-    const url = URL.createObjectURL(file);
-
-    setEditingImage(url);
+    setErrorMessage("");
+    setCrop({ x: 0, y: 0 });
+    setZoom(1);
+    setCroppedAreaPixels(null);
+    setEditingImage(URL.createObjectURL(file));
   };
 
   const createThumbnail = async () => {
-    if (!croppedAreaPixels) return;
+    if (!croppedAreaPixels || !editingImage) return;
 
-    const image = document.createElement("img");
+    let file: Blob;
+    try {
+      const image = await loadImage(editingImage);
+      const canvas = document.createElement("canvas");
+      canvas.width = 1280;
+      canvas.height = 720;
 
-    image.src = editingImage;
+      const context = canvas.getContext("2d");
+      if (!context) {
+        throw new Error("画像を処理できませんでした。");
+      }
 
-    await new Promise((resolve) => {
-      image.onload = resolve;
-    });
+      context.drawImage(
+        image,
+        croppedAreaPixels.x,
+        croppedAreaPixels.y,
+        croppedAreaPixels.width,
+        croppedAreaPixels.height,
+        0,
+        0,
+        canvas.width,
+        canvas.height,
+      );
 
-    const canvas = document.createElement("canvas");
+      file = await canvasToBlob(canvas);
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error ? error.message : "画像の処理に失敗しました。",
+      );
+      return;
+    }
 
-    canvas.width = 1280;
-    canvas.height = 720;
-
-    const ctx = canvas.getContext("2d");
-
-    if (!ctx) return;
-
-    ctx.drawImage(
-      image,
-      croppedAreaPixels.x,
-      croppedAreaPixels.y,
-      croppedAreaPixels.width,
-      croppedAreaPixels.height,
-      0,
-      0,
-      1280,
-      720,
-    );
-
-    canvas.toBlob(
-      (blob) => {
-        if (!blob) return;
-
-        const preview = URL.createObjectURL(blob);
-
-        onChange({
-          file: blob,
-          preview,
-        });
-
-        setEditingImage("");
-      },
-      "image/jpeg",
-      0.9,
-    );
+    const preview = URL.createObjectURL(file);
+    onChange({ file, preview });
+    setErrorMessage("");
+    setEditingImage("");
   };
 
   return (
@@ -109,16 +121,24 @@ export default function Upload({ value, onChange }: Props) {
         className={styles.hiddenInput}
         onChange={(e) => {
           const file = e.target.files?.[0];
-
           if (file) {
             selectFile(file);
           }
+          e.target.value = "";
         }}
       />
 
+      {errorMessage && (
+        <p className={styles.error} role="alert">
+          {errorMessage}
+        </p>
+      )}
+
       {!editingImage && (
-        <div
+        <button
+          type="button"
           className={styles.dropArea}
+          aria-label="サムネイル画像を選択"
           onClick={() => inputRef.current?.click()}
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => {
@@ -132,21 +152,20 @@ export default function Upload({ value, onChange }: Props) {
           }}
         >
           {value.preview ? (
-            <>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={value.preview}
-                alt="thumbnail"
-                className={styles.preview}
-              />
-            </>
+            <img
+              src={value.preview}
+              alt="サムネイルのプレビュー"
+              className={styles.preview}
+              width={640}
+              height={360}
+            />
           ) : (
             <div className={styles.placeholder}>
               <p>画像をドラッグ＆ドロップ</p>
               <p>またはクリックして選択</p>
             </div>
           )}
-        </div>
+        </button>
       )}
 
       {editingImage && (
@@ -166,6 +185,7 @@ export default function Upload({ value, onChange }: Props) {
           <div className={styles.controls}>
             <input
               type="range"
+              aria-label="画像の拡大率"
               min={1}
               max={3}
               step={0.1}
@@ -174,16 +194,15 @@ export default function Upload({ value, onChange }: Props) {
             />
 
             <div className={styles.buttons}>
-              <button
-                type="button"
-                onClick={() => {
-                  setEditingImage("");
-                }}
-              >
+              <button type="button" onClick={() => setEditingImage("")}>
                 キャンセル
               </button>
 
-              <button type="button" onClick={createThumbnail}>
+              <button
+                type="button"
+                disabled={!croppedAreaPixels}
+                onClick={createThumbnail}
+              >
                 完了
               </button>
             </div>
@@ -192,4 +211,7 @@ export default function Upload({ value, onChange }: Props) {
       )}
     </div>
   );
-}
+};
+
+export default Upload;
+export type { UploadProps, UploadValue };

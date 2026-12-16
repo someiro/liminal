@@ -1,31 +1,27 @@
+import type { ReactNode } from "react";
 import styles from "./modal.module.css";
 
 type ModalProps = {
   open?: boolean;
-  children?: React.ReactNode;
+  ariaLabel?: string;
+  children?: ReactNode;
 };
 
-const Modal = (props: ModalProps) => {
-  let open, children;
-
-  if (props.open) {
-    open = props.open;
-  } else {
-    open = false;
-  }
-  if (props.children) {
-    children = props.children;
-  } else {
-    children = null;
-  }
-
+const Modal = ({ open = false, ariaLabel, children }: ModalProps) => {
   if (!open) {
     return null;
   }
 
   return (
     <div className={styles.overlay}>
-      <div className={styles.modal}>{children}</div>
+      <div
+        className={styles.modal}
+        role="dialog"
+        aria-modal="true"
+        aria-label={ariaLabel}
+      >
+        {children}
+      </div>
     </div>
   );
 };

@@ -1,55 +1,40 @@
-"use client";
-
+import type { ReactNode } from "react";
 import styles from "./header.module.css";
 
 type HeaderProps = {
   maxWidth?: number;
 
-  left?: React.ReactNode;
-  center?: React.ReactNode;
-  right?: React.ReactNode;
-
+  left?: ReactNode;
+  center?: ReactNode;
+  right?: ReactNode;
   fixed?: boolean;
 };
 
-const Header = (props: HeaderProps) => {
+const Header = ({
+  maxWidth = 1200,
+  left,
+  center,
+  right,
+  fixed = false,
+}: HeaderProps) => {
   return (
     <>
       <header
-        className={`
-          ${styles.header}
-          ${props.fixed ? styles.fixed : ""}
-        `}
+        className={`${styles.header} ${fixed ? styles.fixed : ""}`}
       >
         <div
           className={styles.inner}
           style={{
-            maxWidth: props.maxWidth
-              ? `${props.maxWidth}px`
-              : "1200px",
+            maxWidth: `${maxWidth}px`,
           }}
         >
-          <div className={styles.left}>
-            {props.left}
-          </div>
-
-          <div className={styles.center}>
-            {props.center}
-          </div>
-
-          <div className={styles.right}>
-            {props.right}
-          </div>
+          <div className={styles.left}>{left}</div>
+          <div className={styles.center}>{center}</div>
+          <div className={styles.right}>{right}</div>
         </div>
       </header>
 
-      {props.fixed && (
-        <div
-          style={{
-            height: "64px",
-          }}
-        />
-      )}
+      {fixed && <div aria-hidden="true" style={{ height: "64px" }} />}
     </>
   );
 };

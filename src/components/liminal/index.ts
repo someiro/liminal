@@ -48,3 +48,6 @@ export {
   Select,
   Upload,
 };
+
+export type { SelectOption } from "./Select/Select";
+export type { UploadProps, UploadValue } from "./Upload/Upload";

@@ -2,12 +2,17 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
 .label {
   font-size: 14px;
   color: #535353;
   margin: 0;
+  padding: 0;
 }
 
 .group {
@@ -17,6 +22,7 @@
 }
 
 .item {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -30,7 +36,17 @@
 }
 
 .input {
-  display: none;
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.input:focus-visible + .circle {
+  outline: 2px solid #2878aa;
+  outline-offset: 3px;
 }
 
 .circle {

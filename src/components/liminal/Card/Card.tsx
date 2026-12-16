@@ -2,37 +2,32 @@ import styles from "./card.module.css";
 
 type CardProps = {
   image?: string;
+  imageAlt?: string;
   title?: string;
   detail?: string;
   meta?: string;
 };
 
-const Card = (props: CardProps) => {
-  let image, title, detail, meta;
-  if (props.image) {
-    image = props.image;
-  } else {
-    image = "https://picsum.photos/seed/picsum/500/500";
-  }
-  if (props.title) {
-    title = props.title;
-  } else {
-    title = "Card Title";
-  }
-  if (props.detail) {
-    detail = props.detail;
-  } else {
-    detail = "Detail Text";
-  }
-  if (props.meta) {
-    meta = props.meta;
-  } else {
-    meta = "yyyy-mm-dd";
-  }
+const Card = ({
+  image,
+  imageAlt,
+  title = "Card Title",
+  detail = "Detail Text",
+  meta = "yyyy-mm-dd",
+}: CardProps) => {
   return (
     <article className={styles.article}>
       <div className={styles.thumbnail}>
-        <img src={image} />
+        {image ? (
+          <img
+            src={image}
+            alt={imageAlt ?? title}
+            width={130}
+            height={130}
+          />
+        ) : (
+          <div className={styles.placeholder} aria-hidden="true" />
+        )}
       </div>
       <div className={styles.cardInfo}>
         <h3>{title}</h3>

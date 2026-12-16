@@ -5,7 +5,6 @@ import {
 } from "../../liminal";
 import CodeExample from "./CodeExample";
 import DemoSection from "./DemoSection";
-import demoImage from "../../liminal/assets/card-demo.jpg";
 import labelStyles from "./DemoLabel.module.css";
 
 const CardContainer = () => (
@@ -51,12 +50,10 @@ const CardContainer = () => (
                 padding={padding}
               >
                 <LiminalCard
-                  image={demoImage}
                   title="お知らせ"
                   detail="新着のお知らせです。"
                 />
                 <LiminalCard
-                  image={demoImage}
                   title="新着情報"
                   detail="新しい情報を紹介します。"
                 />

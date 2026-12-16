@@ -1,82 +1,64 @@
+"use client";
+
+import { useId } from "react";
+import type { ChangeEventHandler } from "react";
 import styles from "./text-field.module.css";
 
 type TextFieldProps = {
+  id?: string;
   label?: string;
-  size?: string;
+  ariaLabel?: string;
+  size?: "medium" | "large";
   disabled?: boolean;
   required?: boolean;
   error?: boolean;
   helperText?: string;
   value?: string;
-  onChange?: React.ChangeEventHandler<HTMLInputElement>;
+  onChange?: ChangeEventHandler<HTMLInputElement>;
 };
 
-const TextField = (props: TextFieldProps) => {
-  let label, disabled, required, error, helperText, size, value, onChange;
-
-  if (props.label) {
-    label = props.label;
-  } else {
-    label = "";
-  }
-  if (props.disabled) {
-    disabled = props.disabled;
-  } else {
-    disabled = false;
-  }
-  if (props.required) {
-    required = props.required;
-  } else {
-    required = false;
-  }
-  if (props.error) {
-    error = props.error;
-  } else {
-    error = false;
-  }
-  if (props.helperText) {
-    helperText = props.helperText;
-  } else {
-    helperText = "";
-  }
-  if (props.size) {
-    size = props.size;
-  } else {
-    size = "medium";
-  }
-  if (props.value) {
-    value = props.value;
-  } else {
-    value = "";
-  }
-  if (props.onChange) {
-    onChange = props.onChange;
-  } else {
-    onChange = undefined;
-  }
+const TextField = ({
+  id,
+  label,
+  ariaLabel,
+  size = "medium",
+  disabled = false,
+  required = false,
+  error = false,
+  helperText = "",
+  value = "",
+  onChange,
+}: TextFieldProps) => {
+  const generatedId = useId();
+  const inputId = id ?? generatedId;
+  const helperTextId = `${inputId}-helper-text`;
+  const showHelperText = error && helperText.length > 0;
 
   return (
     <div className={styles.Input}>
-      <label className={styles.label}>
-        {label} {required ? <span>*</span> : null}
-      </label>
+      {label && (
+        <label className={styles.label} htmlFor={inputId}>
+          {label} {required && <span aria-hidden="true">*</span>}
+        </label>
+      )}
 
       <input
+        id={inputId}
+        type="text"
         disabled={disabled}
         required={required}
         value={value}
         onChange={onChange}
-        className={`
-            ${styles.input}
-            ${error ? styles.error : null}
-            ${styles[size]}
-        `}
+        aria-label={label ? undefined : ariaLabel}
+        aria-invalid={error || undefined}
+        aria-describedby={showHelperText ? helperTextId : undefined}
+        className={`${styles.input} ${error ? styles.error : ""} ${styles[size]}`}
       />
-      {error ? (
-        <>
-          <label className={styles.sublabel}>{helperText}</label>
-        </>
-      ) : null}
+      {showHelperText && (
+        <p id={helperTextId} className={styles.sublabel} role="alert">
+          {helperText}
+        </p>
+      )}
     </div>
   );
 };

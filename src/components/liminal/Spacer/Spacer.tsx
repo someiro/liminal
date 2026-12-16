@@ -2,17 +2,10 @@ type SpacerProps = {
   size?: number;
 };
 
-const Spacer = (props: SpacerProps) => {
-  let size;
-
-  if (props.size) {
-    size = props.size;
-  } else {
-    size = 24;
-  }
-
+const Spacer = ({ size = 24 }: SpacerProps) => {
   return (
     <div
+      aria-hidden="true"
       style={{
         width: "100%",
         height: `${size}px`,

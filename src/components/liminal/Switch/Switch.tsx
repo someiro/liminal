@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import styles from "./switch.module.css";
 
 type SwitchProps = {
@@ -7,6 +8,7 @@ type SwitchProps = {
   onChange?: (checked: boolean) => void;
   disabled?: boolean;
   label?: string;
+  ariaLabel?: string;
 };
 
 const Switch = ({
@@ -14,32 +16,31 @@ const Switch = ({
   onChange,
   disabled = false,
   label,
+  ariaLabel,
 }: SwitchProps) => {
+  const labelId = useId();
+
   return (
-    <label
-      className={`
-        ${styles.wrapper}
-        ${disabled ? styles.disabled : ""}
-      `}
-    >
+    <div className={`${styles.wrapper} ${disabled ? styles.disabled : ""}`}>
       <button
         type="button"
         disabled={disabled}
-        className={`
-          ${styles.switch}
-          ${checked ? styles.checked : ""}
-        `}
+        role="switch"
+        aria-checked={checked}
+        aria-labelledby={label ? labelId : undefined}
+        aria-label={!label ? ariaLabel : undefined}
+        className={`${styles.switch} ${checked ? styles.checked : ""}`}
         onClick={() => onChange?.(!checked)}
       >
-        <span className={styles.thumb}></span>
+        <span className={styles.thumb} aria-hidden="true" />
       </button>
 
       {label && (
-        <span className={styles.label}>
+        <span id={labelId} className={styles.label}>
           {label}
         </span>
       )}
-    </label>
+    </div>
   );
 };
 

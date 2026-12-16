@@ -1,29 +1,13 @@
 import styles from "./badge.module.css";
 
 type BadgeProps = {
-  intention?: string;
+  intention?: "primary" | "secondary" | "shade" | "negative" | "notice";
   label?: string;
 };
 
-const Badge = (props: BadgeProps) => {
-  let intention, label;
-  if (props.intention) {
-    intention = props.intention;
-  } else {
-    intention = "primary";
-  }
-  if (props.label) {
-    label = props.label;
-  } else {
-    label = "label";
-  }
+const Badge = ({ intention = "primary", label = "label" }: BadgeProps) => {
   return (
-    <span
-      className={`
-            ${styles.badge} 
-            ${styles[intention]}
-        `}
-    >
+    <span className={`${styles.badge} ${styles[intention]}`}>
       {label}
     </span>
   );

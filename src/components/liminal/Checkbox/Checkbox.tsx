@@ -6,34 +6,38 @@ type CheckboxProps = {
   checked?: boolean;
   disabled?: boolean;
   label?: string;
+  ariaLabel?: string;
   onChange?: (checked: boolean) => void;
 };
 
-const Checkbox = (props: CheckboxProps) => {
+const Checkbox = ({
+  checked,
+  disabled = false,
+  label,
+  ariaLabel,
+  onChange,
+}: CheckboxProps) => {
   return (
     <label
-      className={`
-        ${styles.container}
-        ${props.disabled ? styles.disabled : ""}
-      `}
+      className={`${styles.container} ${disabled ? styles.disabled : ""}`}
     >
       <input
         type="checkbox"
-        checked={props.checked}
-        disabled={props.disabled}
-        onChange={(e) => props.onChange?.(e.target.checked)}
+        className={styles.input}
+        checked={checked}
+        disabled={disabled}
+        aria-label={label ? undefined : ariaLabel}
+        onChange={(event) => onChange?.(event.target.checked)}
       />
 
       <div
-        className={`
-          ${styles.checkbox}
-          ${props.checked ? styles.checked : ""}
-        `}
+        className={styles.checkbox}
+        aria-hidden="true"
       >
         <span className={styles.checkmark}>✓</span>
       </div>
 
-      {props.label && <span className={styles.label}>{props.label}</span>}
+      {label && <span className={styles.label}>{label}</span>}
     </label>
   );
 };

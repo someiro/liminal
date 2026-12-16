@@ -1,34 +1,21 @@
+import type { ReactNode } from "react";
 import styles from "./text.module.css";
 
 type TextProps = {
-  size?: string,
-  weight?: string,
-  children?: React.ReactNode
-}
+  size?: "xs" | "s" | "r" | "xr" | "l" | "xl";
+  weight?: "normal" | "bold";
+  children?: ReactNode;
+};
 
-const Text = (props: TextProps) => {
-  let size, weight, children;
-  if (props.size) {
-    size = props.size;
-  } else {
-    size = "r";
-  } 
-  if (props.weight) {
-    weight = props.weight;
-  } else {
-    weight = "normal"
-  }
-  if (props.children) {
-    children = props.children;
-  } else {
-    children = <></>
-  }
+const Text = ({
+  size = "r",
+  weight = "normal",
+  children,
+}: TextProps) => {
   return (
     <p
-      className={`
-        ${styles[size]}
-        ${styles[weight]}
-      `}
+      style={{ whiteSpace: "pre-wrap" }}
+      className={`${styles[size]} ${styles[weight]}`}
     >
       {children}
     </p>
