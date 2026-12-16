@@ -12,13 +12,13 @@ const CardContainer = () => (
     <h3>CardContainer</h3>
     <Spacer size={10} />
     <p>
-      カードをグリッド状に並べるためのコンテナです。画面幅が 700px 以下になると 1 列に切り替わります。
+      カードをグリッド状に並べるためのコンテナです。カードが横に収まらない場合は自動で折り返します。
     </p>
     <Spacer size={30} />
     <h4>使い方</h4>
     <Spacer size={10} />
     <CodeExample
-      code={`<CardContainer maxWidth={1200} padding>
+      code={`<CardContainer maxWidth={1000} padding>
   <Card title="お知らせ" />
   <Card title="新着情報" />
 </CardContainer>`}
@@ -26,41 +26,42 @@ const CardContainer = () => (
     <Spacer size={30} />
     <DemoSection>
       <div style={{ display: "grid", gap: 20 }}>
-        {[false, true].flatMap((fullWidth) =>
-          [false, true].map((padding) => (
-            <div
-              key={`${fullWidth}-${padding}`}
-              style={{ border: "2px dashed #d4d4d478", padding: 8 }}
-            >
-              <small
-                style={{
-                  color: "#888",
-                  backgroundColor: "#f2f2f2",
-                  padding: "2px 6px",
-                  borderRadius: 4,
-                }}
-              >
-                fullWidth = {String(fullWidth)}, padding = {String(padding)}
-              </small>
-
-              <Spacer size={15} />
-              <LiminalCardContainer
-                maxWidth={800}
-                fullWidth={fullWidth}
-                padding={padding}
-              >
-                <LiminalCard
-                  title="お知らせ"
-                  detail="新着のお知らせです。"
-                />
-                <LiminalCard
-                  title="新着情報"
-                  detail="新しい情報を紹介します。"
-                />
-              </LiminalCardContainer>
-            </div>
-          )),
-        )}
+        <div style={{ border: "2px dashed #d4d4d478", padding: 12 }}>
+          <small className={labelStyles.label}>maxWidth = 1000, padding = true</small>
+          <Spacer size={15} />
+          <LiminalCardContainer maxWidth={1000} padding>
+            <LiminalCard
+              title="お知らせ"
+              detail="新着のお知らせです。"
+            />
+            <LiminalCard
+              title="新着情報"
+              detail="新しい情報を紹介します。"
+            />
+          </LiminalCardContainer>
+        </div>
+        <div
+          style={{
+            width: "100%",
+            maxWidth: 680,
+            boxSizing: "border-box",
+            border: "2px dashed #d4d4d478",
+            padding: 12,
+          }}
+        >
+          <small className={labelStyles.label}>fullWidth = true, 親幅 = 680px</small>
+          <Spacer size={15} />
+          <LiminalCardContainer fullWidth padding>
+            <LiminalCard
+              title="お知らせ"
+              detail="親幅が狭い場合の表示です。"
+            />
+            <LiminalCard
+              title="新着情報"
+              detail="カードは自動で縦に並びます。"
+            />
+          </LiminalCardContainer>
+        </div>
       </div>
     </DemoSection>
     <h4>props</h4>
