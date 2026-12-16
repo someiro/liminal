@@ -1,5 +1,5 @@
 import { Card as LiminalCard, Spacer } from "../../liminal";
-import cardSampleImage from "../assets/card-sample.svg";
+import cardSampleImage from "../../liminal/Card/card-sample.svg";
 import CodeExample from "./CodeExample";
 import DemoSection from "./DemoSection";
 import labelStyles from "./DemoLabel.module.css";

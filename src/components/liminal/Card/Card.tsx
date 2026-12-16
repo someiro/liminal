@@ -1,4 +1,5 @@
 import styles from "./card.module.css";
+import cardSampleImage from "./card-sample.svg";
 
 type CardProps = {
   image?: string;
@@ -9,7 +10,7 @@ type CardProps = {
 };
 
 const Card = ({
-  image,
+  image = cardSampleImage,
   imageAlt,
   title = "Card Title",
   detail = "Detail Text",

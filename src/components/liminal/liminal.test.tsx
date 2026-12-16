@@ -21,11 +21,12 @@ describe("liminal components", () => {
     expect(markup).toContain(">Save</button>");
   });
 
-  it("does not fetch an external image when Card has no image", () => {
+  it("renders a local sample image when Card has no image", () => {
     const markup = renderToStaticMarkup(<Card />);
 
     expect(markup).not.toContain("i.pravatar.cc");
-    expect(markup).toContain("placeholder");
+    expect(markup).toContain("<img");
+    expect(markup).toContain('alt="Card Title"');
   });
 
   it("associates the TextField label and error message", () => {
